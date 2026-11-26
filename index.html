@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🐦 Amazing Birds! Speech Practice</title>
+  <style>
+    :root {
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --accent: #f59e0b;
+      --bg: #f0f9ff;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --highlight: #fef08a;
+      --border: #bae6fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 95px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 16px;
+      box-shadow: 0 2px 10px rgba(14, 165, 233, 0.08);
+    }
+
+    .header-top {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      margin: 0;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .audio-panel {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .controls-bar {
+      max-width: 820px;
+      margin: 10px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-group {
+      display: inline-flex;
+      background: #e0f2fe;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+
+    button {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    button.active {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    .play-btn {
+      background: #10b981;
+      color: white;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+    }
+
+    .play-btn:hover {
+      background: #059669;
+    }
+
+    .play-btn.playing {
+      background: #ef4444;
+    }
+
+    .toggle-btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+    }
+
+    .toggle-btn.active {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+    }
+
+    select.voice-select {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.82rem;
+      background: white;
+      color: var(--text);
+      max-width: 190px;
+    }
+
+    .audio-time {
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 820px;
+      margin: 16px auto;
+      padding: 0 14px;
+    }
+
+    .tip-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      color: #92400e;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .section-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin: 0 0 12px 0;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+
+    .sentence-block {
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      transition: background 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .sentence-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .sentence-block.speaking {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+    }
+
+    .gesture-tag {
+      display: inline-block;
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 6px;
+    }
+
+    .en-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 1.24rem;
+      line-height: 1.75;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .speak-sentence-btn {
+      flex-shrink: 0;
+      background: #e0f2fe;
+      color: var(--primary-dark);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      font-size: 0.95rem;
+      margin-top: 3px;
+    }
+
+    .speak-sentence-btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .words-wrap {
+      flex: 1;
+    }
+
+    .word {
+      display: inline-block;
+      cursor: pointer;
+      padding: 0 2px;
+      border-radius: 5px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .word:hover {
+      background: var(--highlight);
+    }
+
+    .word.key-vocab {
+      color: #0369a1;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-underline-offset: 4px;
+    }
+
+    .word.masked {
+      background: #cbd5e1;
+      color: transparent;
+      border-radius: 6px;
+      min-width: 36px;
+      user-select: none;
+    }
+
+    .word.masked.first-letter {
+      color: #334155;
+      background: #e2e8f0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #word-popup {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 540px;
+      background: #1e293b;
+      color: white;
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 200;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    #word-popup.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 20px);
+    }
+
+    .popup-word {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .popup-meaning {
+      font-size: 0.92rem;
+      color: #f8fafc;
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .popup-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .popup-actions button {
+      background: #334155;
+      color: white;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .popup-actions button:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1>🐦 Amazing Birds!</h1>
+      <div class="subtitle">Tap any word to hear it · Tap 🔊 for the full sentence</div>
+    </div>
+
+    <div class="audio-panel">
+      <button id="play-all-btn" class="play-btn" onclick="togglePlayAll()">▶ Play Full Speech</button>
+      <span id="audio-status" class="audio-time">Ready</span>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <!-- Speed Control -->
+    <div class="btn-group" id="speed-group">
+      <button onclick="setSpeed(0.6, this)">🐢 0.6×</button>
+      <button onclick="setSpeed(0.75, this)">0.75×</button>
+      <button onclick="setSpeed(0.9, this)" class="active">0.9×</button>
+      <button onclick="setSpeed(1.0, this)">1×</button>
+      <button onclick="setSpeed(1.15, this)">1.15×</button>
+    </div>
+
+    <!-- Memory / Masking Control -->
+    <div class="btn-group" id="mask-group">
+      <button onclick="setMaskMode('none', this)" class="active">👀 Show All</button>
+      <button onclick="setMaskMode('half', this)">Half Hide</button>
+      <button onclick="setMaskMode('first', this)">1st Letter</button>
+      <button onclick="setMaskMode('all', this)">🙈 Hide All</button>
+    </div>
+
+    <!-- Gesture Toggle -->
+    <button id="toggle-gesture" class="toggle-btn active" onclick="toggleGesture()">🎭 Gestures</button>
+
+    <!-- Voice Selector for Tap-to-Speak -->
+    <select id="voice-select" class="voice-select" title="Choose a speaker voice" onchange="changeVoice()">
+      <option value="">Loading voices...</option>
+    </select>
+  </div>
+</header>
+
+<!-- Hidden MP3 Audio Element (loads speech.mp3 if placed in the same folder) -->
+<audio id="speech-audio" src="speech.mp3" preload="metadata"></audio>
+
+<main>
+  <div class="tip-box">
+    💡 <strong>Practice Tip:</strong> Underlined blue words are key science words (<em>vertebrates</em>, <em>warm-blooded</em>, <em>camouflage</em>). Tap any hidden word to peek and hear its pronunciation!
+  </div>
+
+  <div id="speech-container"></div>
+</main>
+
+<!-- English Word Meaning Pop-up -->
+<div id="word-popup" class="hidden">
+  <div>
+    <div class="popup-word" id="popup-word-text">vertebrates</div>
+    <div class="popup-meaning" id="popup-meaning-text">Animals with a backbone</div>
+  </div>
+  <div class="popup-actions">
+    <button onclick="speakCurrentWord(0.9)">🔊 Normal</button>
+    <button onclick="speakCurrentWord(0.55)">🐢 Slow</button>
+    <button onclick="closePopup()">✕</button>
+  </div>
+</div>
+
+<script>
+  const speechSections = [
+    {
+      title: "1. Introduction & Traits (What is a bird?)",
+      lines: [
+        {
+          gesture: "Flap both arms like wings twice and smile at the class",
+          en: "Tweet, tweet! Flap, flap!"
+        },
+        {
+          gesture: "Smile brightly and give a friendly wave",
+          en: "Hi, everyone! My name is Austin."
+        },
+        {
+          gesture: "Point to yourself with energy",
+          en: "Today, I want to talk about birds!"
+        },
+        {
+          gesture: "Touch your back lightly, then give a thumbs-up",
+          en: "First, birds are vertebrates—that means they have a backbone!"
+        },
+        {
+          gesture: "Count on your fingers: feathers, two legs, two wings, and a beak",
+          en: "All birds have feathers, two legs, two wings, and a beak."
+        },
+        {
+          gesture: "Make an oval egg shape with hands, then take a deep breath on 'lungs'",
+          en: "They lay eggs, and they breathe with lungs, just like us!"
+        }
+      ]
+    },
+    {
+      title: "2. Habitats & Body Heat (Where do birds live?)",
+      lines: [
+        {
+          gesture: "Draw a big circle in the air for Earth, then shiver slightly",
+          en: "Birds live on every continent—even freezing Antarctica!"
+        },
+        {
+          gesture: "Hug your arms and rub them to show body warmth",
+          en: "How do they stay warm? Because birds are warm-blooded and make their own body heat!"
+        },
+        {
+          gesture: "Spread arms to fly, then waddle side to side like a penguin",
+          en: "Most birds can fly, but some cannot fly, like penguins, ostriches, and kiwis!"
+        }
+      ]
+    },
+    {
+      title: "3. Super Sight & Camouflage (Staying Safe)",
+      lines: [
+        {
+          gesture: "Hold hands up to your eyes like binoculars",
+          en: "Birds also have amazing sight! A hawk can spot tiny prey from high in the sky."
+        },
+        {
+          gesture: "Cover your face with your hands and peek out",
+          en: "To stay safe from danger, birds fly or run fast. Some even use camouflage to hide!"
+        },
+        {
+          gesture: "Wiggle fingers downward like falling snow",
+          en: "For example, a ptarmigan grows white feathers in winter to blend into the snow."
+        }
+      ]
+    },
+    {
+      title: "4. Communication (How do birds talk?)",
+      lines: [
+        {
+          gesture: "Cup one hand behind your ear as if listening closely",
+          en: "Birds love to talk! They chirp, tweet, buzz, and squawk to find mates or warn friends of danger."
+        },
+        {
+          gesture: "Spread arms wide to show off bright colors",
+          en: "Bright feathers and colors also help attract mates!"
+        }
+      ]
+    },
+    {
+      title: "5. Challenges & How We Can Help",
+      lines: [
+        {
+          gesture: "Show a sad expression and open palms",
+          en: "Sadly, birds lose their homes when land is cleared, and plastic can hurt them."
+        },
+        {
+          gesture: "Give a strong thumbs-up with a confident voice",
+          en: "How can we help? We can protect nesting places, use less plastic, and recycle!"
+        },
+        {
+          gesture: "Open hands upward like a blooming flower",
+          en: "In return, birds eat insects, spread seeds, and help flowers grow."
+        }
+      ]
+    },
+    {
+      title: "6. Closing",
+      lines: [
+        {
+          gesture: "Smile warmly at the audience and bow politely",
+          en: "Let’s keep nature clean for our bird friends! Thank you for listening!"
+        }
+      ]
+    }
+  ];
+
+  // English-only kid-friendly definitions for key & helpful words
+  const dictionary = {
+    "vertebrates": "★ Animals that have a backbone (spine)",
+    "backbone": "★ The row of bones down the center of the back",
+    "feathers": "★ Soft, light coverings that grow on a bird's skin",
+    "beak": "★ A bird's hard, pointed mouth",
+    "breathe": "★ To take air in and out of the body",
+    "lungs": "★ Body parts inside the chest used for breathing air",
+    "continent": "★ One of the seven huge land areas on Earth",
+    "antarctica": "★ The icy, freezing continent at the South Pole",
+    "warm-blooded": "★ Able to make your own body heat to stay warm",
+    "penguins": "Black-and-white birds that swim well but cannot fly",
+    "ostriches": "The largest birds in the world; they run fast but cannot fly",
+    "kiwis": "Small, round, flightless birds from New Zealand",
+    "sight": "★ The ability to see",
+    "hawk": "A sharp-eyed hunting bird",
+    "spot": "To notice or see something far away",
+    "prey": "★ An animal hunted by another animal for food",
+    "camouflage": "★ Colors or patterns that help an animal hide and blend in",
+    "ptarmigan": "★ A cold-weather bird whose feathers turn white in winter",
+    "blend": "To mix in so well that it is hard to see",
+    "chirp": "To make a short, high bird sound",
+    "buzz": "To make a humming sound like a bee",
+    "squawk": "To make a loud, harsh bird cry",
+    "mates": "★ Animal partners",
+    "warn": "To tell others about danger",
+    "attract": "To draw attention or bring closer",
+    "cleared": "Cut down or removed",
+    "protect": "To keep safe from harm",
+    "nesting": "Building or using a home for eggs and baby birds",
+    "recycle": "★ To turn used paper, plastic, or cans into new things",
+    "spread": "To scatter or carry to new places"
+  };
+
+  const keyVocabList = new Set([
+    "vertebrates", "backbone", "feathers", "beak", "breathe", "lungs",
+    "continent", "antarctica", "warm-blooded", "sight", "prey",
+    "camouflage", "ptarmigan", "mates", "recycle"
+  ]);
+
+  let currentSpeed = 0.9;
+  let maskMode = "none";
+  let showGesture = true;
+  let isPlayingAll = false;
+  let playAllIndex = 0;
+  let currentPopupWord = "";
+  let selectedVoice = null;
+  let hasMp3 = false;
+
+  const mp3Audio = document.getElementById("speech-audio");
+  const statusLabel = document.getElementById("audio-status");
+
+  // Detect if speech.mp3 exists in the same folder
+  mp3Audio.addEventListener("loadedmetadata", () => {
+    hasMp3 = true;
+    statusLabel.textContent = `MP3 Ready (${formatTime(mp3Audio.duration)})`;
+  });
+
+  mp3Audio.addEventListener("timeupdate", () => {
+    if (hasMp3 && !mp3Audio.paused) {
+      statusLabel.textContent = `${formatTime(mp3Audio.currentTime)} / ${formatTime(mp3Audio.duration)}`;
+    }
+  });
+
+  mp3Audio.addEventListener("ended", () => {
+    stopPlayAll();
+  });
+
+  function formatTime(sec) {
+    if (isNaN(sec)) return "0:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60).toString().padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  // Populate English voice selector sorted by highest quality first
+  function populateVoices() {
+    const voices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith("en"));
+    const select = document.getElementById("voice-select");
+    if (!voices.length) return;
+
+    // Prioritize natural neural/online voices
+    const priorityKeywords = ["Natural", "Google US English", "Samantha", "Aria", "Jenny", "Ana", "Guy", "Daniel", "Karen"];
+    voices.sort((a, b) => {
+      const scoreA = priorityKeywords.findIndex(k => a.name.includes(k));
+      const scoreB = priorityKeywords.findIndex(k => b.name.includes(k));
+      const rankA = scoreA === -1 ? 99 : scoreA;
+      const rankB = scoreB === -1 ? 99 : scoreB;
+      return rankA - rankB;
+    });
+
+    select.innerHTML = "";
+    voices.forEach((v, idx) => {
+      const opt = document.createElement("option");
+      opt.value = v.name;
+      opt.textContent = `${v.name.replace("Microsoft ", "").replace("Google ", "")} (${v.lang})`;
+      select.appendChild(opt);
+      if (idx === 0 && !selectedVoice) selectedVoice = v;
+    });
+  }
+
+  window.speechSynthesis.onvoiceschanged = populateVoices;
+  populateVoices();
+
+  function changeVoice() {
+    const chosenName = document.getElementById("voice-select").value;
+    const voices = window.speechSynthesis.getVoices();
+    selectedVoice = voices.find(v => v.name === chosenName) || selectedVoice;
+  }
+
+  function speakText(text, rate = currentSpeed, onEndCallback = null) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    if (selectedVoice) utter.voice = selectedVoice;
+    utter.lang = "en-US";
+    utter.rate = rate;
+    utter.pitch = 1.03;
+    if (onEndCallback) {
+      utter.onend = onEndCallback;
+      utter.onerror = onEndCallback;
+    }
+    window.speechSynthesis.speak(utter);
+  }
+
+  function renderSpeech() {
+    const container = document.getElementById("speech-container");
+    container.innerHTML = "";
+    let globalLineIdx = 0;
+
+    speechSections.forEach((sec) => {
+      const card = document.createElement("div");
+      card.className = "section-card";
+
+      const title = document.createElement("h2");
+      title.className = "section-title";
+      title.textContent = sec.title;
+      card.appendChild(title);
+
+      sec.lines.forEach((line) => {
+        const lineIdx = globalLineIdx++;
+        const block = document.createElement("div");
+        block.className = "sentence-block";
+        block.id = `sentence-${lineIdx}`;
+
+        const gestureDiv = document.createElement("div");
+        gestureDiv.className = `gesture-tag ${showGesture ? "" : "hidden"}`;
+        gestureDiv.textContent = `🎭 ${line.gesture}`;
+        block.appendChild(gestureDiv);
+
+        const enLine = document.createElement("div");
+        enLine.className = "en-line";
+
+        const speakBtn = document.createElement("button");
+        speakBtn.className = "speak-sentence-btn";
+        speakBtn.title = "Listen to this sentence";
+        speakBtn.textContent = "🔊";
+        speakBtn.onclick = () => {
+          stopPlayAll();
+          highlightSentence(lineIdx);
+          speakText(line.en, currentSpeed, () => clearHighlights());
+        };
+        enLine.appendChild(speakBtn);
+
+        const wordsWrap = document.createElement("div");
+        wordsWrap.className = "words-wrap";
+
+        const tokens = line.en.split(/(\s+)/);
+        tokens.forEach((token) => {
+          if (/^\s+$/.test(token)) {
+            wordsWrap.appendChild(document.createTextNode(token));
+            return;
+          }
+
+          const match = token.match(/^([^A-Za-z0-9'-]*)([A-Za-z0-9'-]+)([^A-Za-z0-9'-]*)$/);
+          if (!match) {
+            wordsWrap.appendChild(document.createTextNode(token));
+            return;
+          }
+
+          const [, prefix, coreWord, suffix] = match;
+          if (prefix) wordsWrap.appendChild(document.createTextNode(prefix));
+
+          const span = document.createElement("span");
+          span.className = "word";
+          const cleanLower = coreWord.toLowerCase();
+
+          if (keyVocabList.has(cleanLower)) {
+            span.classList.add("key-vocab");
+          }
+
+          let shouldMask = false;
+          if (maskMode === "all") shouldMask = true;
+          else if (maskMode === "half" && coreWord.length > 2 && Math.random() < 0.45) shouldMask = true;
+          else if (maskMode === "first" && coreWord.length > 1) shouldMask = true;
+
+          if (shouldMask) {
+            span.classList.add("masked");
+            if (maskMode === "first") {
+              span.classList.add("first-letter");
+              span.textContent = coreWord[0] + "_".repeat(Math.min(coreWord.length - 1, 5));
+            } else {
+              span.textContent = coreWord;
+            }
+          } else {
+            span.textContent = coreWord;
+          }
+
+          span.onclick = () => {
+            if (span.classList.contains("masked")) {
+              span.classList.remove("masked", "first-letter");
+              span.textContent = coreWord;
+            }
+            handleWordClick(coreWord);
+          };
+
+          wordsWrap.appendChild(span);
+          if (suffix) wordsWrap.appendChild(document.createTextNode(suffix));
+        });
+
+        enLine.appendChild(wordsWrap);
+        block.appendChild(enLine);
+        card.appendChild(block);
+      });
+
+      container.appendChild(card);
+    });
+  }
+
+  function handleWordClick(word) {
+    currentPopupWord = word;
+    const lower = word.toLowerCase();
+    const meaning = dictionary[lower] || "Tap buttons to listen again";
+
+    document.getElementById("popup-word-text").textContent = word;
+    document.getElementById("popup-meaning-text").textContent = meaning;
+    document.getElementById("word-popup").classList.remove("hidden");
+
+    speakText(word, currentSpeed);
+  }
+
+  function speakCurrentWord(rate) {
+    if (currentPopupWord) {
+      speakText(currentPopupWord, rate);
+    }
+  }
+
+  function closePopup() {
+    document.getElementById("word-popup").classList.add("hidden");
+  }
+
+  function setSpeed(speed, btn) {
+    currentSpeed = speed;
+    mp3Audio.playbackRate = speed;
+    document.querySelectorAll("#speed-group button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+
+  function setMaskMode(mode, btn) {
+    maskMode = mode;
+    document.querySelectorAll("#mask-group button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderSpeech();
+  }
+
+  function toggleGesture() {
+    showGesture = !showGesture;
+    document.getElementById("toggle-gesture").classList.toggle("active", showGesture);
+    document.querySelectorAll(".gesture-tag").forEach(el => el.classList.toggle("hidden", !showGesture));
+  }
+
+  function highlightSentence(idx) {
+    clearHighlights();
+    const el = document.getElementById(`sentence-${idx}`);
+    if (el) {
+      el.classList.add("speaking");
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function clearHighlights() {
+    document.querySelectorAll(".sentence-block").forEach(el => el.classList.remove("speaking"));
+  }
+
+  function getAllSentences() {
+    const list = [];
+    speechSections.forEach(sec => {
+      sec.lines.forEach(line => list.push(line.en));
+    });
+    return list;
+  }
+
+  function togglePlayAll() {
+    if (isPlayingAll) {
+      stopPlayAll();
+    } else {
+      isPlayingAll = true;
+      const btn = document.getElementById("play-all-btn");
+      btn.textContent = "⏹ Stop";
+      btn.classList.add("playing");
+
+      // If speech.mp3 is present, play the high-quality MP3 recording
+      if (hasMp3) {
+        window.speechSynthesis.cancel();
+        mp3Audio.playbackRate = currentSpeed;
+        mp3Audio.currentTime = 0;
+        mp3Audio.play();
+      } else {
+        // Fallback to selected TTS speaker sentence by sentence
+        playAllIndex = 0;
+        statusLabel.textContent = "Playing TTS";
+        playNextSentence();
+      }
+    }
+  }
+
+  function stopPlayAll() {
+    isPlayingAll = false;
+    mp3Audio.pause();
+    mp3Audio.currentTime = 0;
+    window.speechSynthesis.cancel();
+    clearHighlights();
+    const btn = document.getElementById("play-all-btn");
+    btn.textContent = "▶ Play Full Speech";
+    btn.classList.remove("playing");
+    statusLabel.textContent = hasMp3 ? `MP3 Ready (${formatTime(mp3Audio.duration)})` : "Ready";
+  }
+
+  function playNextSentence() {
+    if (!isPlayingAll) return;
+    const all = getAllSentences();
+    if (playAllIndex >= all.length) {
+      stopPlayAll();
+      return;
+    }
+    highlightSentence(playAllIndex);
+    const text = all[playAllIndex];
+    playAllIndex++;
+    speakText(text, currentSpeed, () => {
+      if (isPlayingAll) {
+        setTimeout(playNextSentence, 350);
+      }
+    });
+  }
+
+  renderSpeech();
+</script>
+</body>
+</html>
